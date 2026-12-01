@@ -17,7 +17,7 @@
 // same gate before it writes, and fails loudly instead of handing in
 // an invalid line.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The review. One line, 131 characters, four stars out of five.
@@ -57,6 +57,14 @@ function main(): void {
   mkdirSync(dir, { recursive: true });
   // No trailing newline: the file is the line, byte for byte.
   writeFileSync(join(dir, "entry.txt"), line, "utf8");
+
+  // Read back what was written and confirm it is the line, byte for
+  // byte: a partial or truncated write must fail loudly instead of
+  // handing in a damaged review.
+  const written = readFileSync(join(dir, "entry.txt"), "utf8");
+  if (written !== line) {
+    throw new Error("entry.txt does not match the review line");
+  }
 
   console.log(line);
   console.log(`(${line.length} characters)`);
